@@ -5,6 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
+#include "DigimonTemplate.c"
 #include "cJSON/cJSON.h"
 #include "cJSON/cJSON.c"
 
@@ -18,62 +19,9 @@
 #define AUGMENT_POINTS 2
 #define STAT_AVG_DIVISOR 2
 
-
-typedef struct wagString{
-    char * text;
-    size_t currentLength;
-    size_t allocated;
-} wagString;
-
-typedef struct attributes{
-    unsigned short brawn;
-    unsigned short brawnBonus;
-    unsigned short grace;
-    unsigned short graceBonus;
-    unsigned short wits;
-    unsigned short witsBonus;
-    unsigned short heart;
-    unsigned short heartBonus;
-} attributes;
-typedef struct specialAttack{
-    wagString name;
-    wagString description;
-    wagString bonuses;
-    wagString drawbacks;
-    unsigned short accuracy;
-    unsigned short accuracyBonus;
-    unsigned short power;
-    unsigned short powerBonus;
-} specialAttack;
-typedef struct ability{
-    wagString name;
-    wagString description;
-} ability;
-typedef struct gear{
-    wagString name;
-    wagString description;
-} gear;
-typedef struct skill{
-    wagString name;
-    unsigned short bonus;
-} skill;
-
-typedef struct digimon{
-    unsigned short stage;
-    unsigned short attributePoints;
-    unsigned short bonusPoints;
-    unsigned short specialAttackPoints;
-    unsigned short numSpecialAttacks;
-    unsigned short numAbilities;
-    unsigned short numGear;
-    unsigned short numSkills;
-    wagString name;
-    attributes dgmnAttributes;
-    specialAttack * specialAttacks;
-    ability * abilities;
-    gear * dgmnGear;
-    skill * skills;
-} digimon;
+enum{
+    HEART, BRAWN, WITS, GRACE
+};
 
 char defaultName[] = "unnamed"; 
 
@@ -98,7 +46,10 @@ int main(){
     cJSON_Delete(json);
 
     digimon partner = {0};
-    partner.dgmnAttributes = (attributes) {MIN_ATTRIBUTE, 0, MIN_ATTRIBUTE, 0, MIN_ATTRIBUTE, 0, MIN_ATTRIBUTE, 0};
+    for(int i = HEART; i <= GRACE ; i++){
+        partner.dgmnAttributes.die_type[i] = MIN_ATTRIBUTE;
+        partner.dgmnAttributes.bonus[i] = 0;
+    }
     partner.numSpecialAttacks = 1;
     int c = 0;
     printf("%s", "Input digimon evolutionary stage as an integer (1, 2, 3, 4, 5, or 6):\t");
@@ -231,35 +182,35 @@ void incrementAttributes(digimon * partner){
         switch (attribute[0])
         {
         case 'H':
-            partner->dgmnAttributes.heart += 2;
+            partner->dgmnAttributes.die_type[HEART] += 2;
             partner->attributePoints--;
-            if(partner->dgmnAttributes.heart > MAX_DIE_TYPE){
-                partner->dgmnAttributes.heart = MAX_DIE_TYPE;
-                partner->dgmnAttributes.heartBonus++;
+            if(partner->dgmnAttributes.die_type[HEART] > MAX_DIE_TYPE){
+                partner->dgmnAttributes.die_type[HEART] = MAX_DIE_TYPE;
+                partner->dgmnAttributes.bonus[HEART]++;
             }
             break;
         case 'B':
-            partner->dgmnAttributes.brawn += 2;
+            partner->dgmnAttributes.die_type[BRAWN] += 2;
             partner->attributePoints--;
-            if(partner->dgmnAttributes.brawn > MAX_DIE_TYPE){
-                partner->dgmnAttributes.brawn = MAX_DIE_TYPE;
-                partner->dgmnAttributes.brawnBonus++;
+            if(partner->dgmnAttributes.die_type[BRAWN] > MAX_DIE_TYPE){
+                partner->dgmnAttributes.die_type[BRAWN] = MAX_DIE_TYPE;
+                partner->dgmnAttributes.bonus[BRAWN]++;
             }
             break;
         case 'G':
-            partner->dgmnAttributes.grace += 2;
+            partner->dgmnAttributes.die_type[GRACE] += 2;
             partner->attributePoints--;
-            if(partner->dgmnAttributes.grace > MAX_DIE_TYPE){
-                partner->dgmnAttributes.grace = MAX_DIE_TYPE;
-                partner->dgmnAttributes.graceBonus++;
+            if(partner->dgmnAttributes.die_type[GRACE] > MAX_DIE_TYPE){
+                partner->dgmnAttributes.die_type[GRACE] = MAX_DIE_TYPE;
+                partner->dgmnAttributes.bonus[GRACE]++;
             }
             break;
         case 'W':
-            partner->dgmnAttributes.wits += 2;
+            partner->dgmnAttributes.die_type[WITS] += 2;
             partner->attributePoints--;
-            if(partner->dgmnAttributes.wits > MAX_DIE_TYPE){
-                partner->dgmnAttributes.wits = MAX_DIE_TYPE;
-                partner->dgmnAttributes.witsBonus++;
+            if(partner->dgmnAttributes.die_type[WITS] > MAX_DIE_TYPE){
+                partner->dgmnAttributes.die_type[WITS] = MAX_DIE_TYPE;
+                partner->dgmnAttributes.bonus[WITS]++;
             }
             break;
         case 'P':
@@ -433,13 +384,13 @@ void assignSkills(digimon * partner){
 
 void printCharacterSheet(FILE * fPtr, digimon * partner){
 
-    unsigned short evasion = (unsigned short) (((partner->dgmnAttributes.wits + partner->dgmnAttributes.grace) / STAT_AVG_DIVISOR ) + partner->dgmnAttributes.witsBonus + partner->dgmnAttributes.graceBonus);
-    unsigned short toughness = (unsigned short) (((partner->dgmnAttributes.brawn + partner->dgmnAttributes.heart) / STAT_AVG_DIVISOR ) + partner->dgmnAttributes.brawnBonus + partner->dgmnAttributes.heartBonus);
+    unsigned short evasion = (unsigned short) (((partner->dgmnAttributes.die_type[WITS] + partner->dgmnAttributes.die_type[GRACE]) / STAT_AVG_DIVISOR ) + partner->dgmnAttributes.bonus[WITS] + partner->dgmnAttributes.bonus[GRACE]);
+    unsigned short toughness = (unsigned short) (((partner->dgmnAttributes.die_type[BRAWN] + partner->dgmnAttributes.die_type[HEART]) / STAT_AVG_DIVISOR ) + partner->dgmnAttributes.bonus[BRAWN] + partner->dgmnAttributes.bonus[HEART]);
 
     const char * nameToPrint = partner->name.text ? partner->name.text : defaultName;
     fprintf(fPtr, "Name:\t%s\n", nameToPrint);
     fprintf(fPtr, "\n----------Attributes----------\nHeart: 2d%hu + %hu\nBrawn: 2d%hu + %hu\nWits: 2d%hu + %hu\nGrace: 2d%hu + %hu\n\n----------Defenses----------\n\nEvasion:\t%hu\nToughness:\t%hu\n", 
-        partner->dgmnAttributes.heart, partner->dgmnAttributes.heartBonus, partner->dgmnAttributes.brawn, partner->dgmnAttributes.brawnBonus, partner->dgmnAttributes.wits, partner->dgmnAttributes.witsBonus, partner->dgmnAttributes.grace, partner->dgmnAttributes.graceBonus, evasion, toughness);
+        partner->dgmnAttributes.die_type[HEART], partner->dgmnAttributes.bonus[HEART], partner->dgmnAttributes.die_type[BRAWN], partner->dgmnAttributes.bonus[BRAWN], partner->dgmnAttributes.die_type[WITS], partner->dgmnAttributes.bonus[WITS], partner->dgmnAttributes.die_type[GRACE], partner->dgmnAttributes.bonus[GRACE], evasion, toughness);
     
     if(partner->specialAttacks){
         fprintf(fPtr, "\n----------Special Attack(s)----------\n\n");
