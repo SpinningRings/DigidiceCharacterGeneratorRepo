@@ -1,3 +1,6 @@
+#ifndef DigimonTemplate_H
+#define DigimonTemplate_H
+
 typedef struct wagString{
     char * text;
     size_t currentLength;
@@ -51,3 +54,5 @@ typedef struct digimon{
     gear * dgmnGear;
     skill * skills;
 } digimon;
+
+#endif 

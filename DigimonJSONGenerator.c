@@ -5,7 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
-#include "DigimonTemplate.c"
+#include "DigimonTemplate.H"
 #include "cJSON/cJSON.h"
 #include "cJSON/cJSON.c"
 
