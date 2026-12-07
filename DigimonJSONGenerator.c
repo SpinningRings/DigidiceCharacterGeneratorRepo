@@ -6,8 +6,9 @@
 #include <ctype.h>
 #include <stdbool.h>
 #include "DigimonTemplate.H"
-#include "cJSON/cJSON.h"
-#include "cJSON/cJSON.c"
+#include "GameRules.c"
+/*#include "cJSON/cJSON.h" //included for later implementation of JSON output
+#include "cJSON/cJSON.c"*/
 
 #define NAME_SIZE 2000
 #define TEMP_ARRAY_SIZE 2000
@@ -28,8 +29,8 @@ char defaultName[] = "unnamed";
 
 int main(){
 
-    cJSON *json = cJSON_CreateObject();
-    cJSON_Delete(json);
+    /*cJSON *json = cJSON_CreateObject();
+    cJSON_Delete(json);*/
 
     digimon partner = {0};
     for(int i = HEART; i <= GRACE ; i++){
@@ -45,12 +46,24 @@ int main(){
     }
     while((c = getchar()) != '\n' && c != EOF);
     determinePoints(&partner);
-    nameCharacter(&partner);
-    incrementAttributes(&partner);
-    if(partner.bonusPoints > 0){
-        spendBonusPoints(&partner);
+    if(!nameCharacter(&partner)){
+        fprintf(stderr, "Error naming character.\n");
+        return 0;
     }
-    buildSpecial(&partner);
+    if(!incrementAttributes(&partner)){
+        fprintf(stderr, "Error incrementing attributes.\n");
+        return 0;
+    }
+    if(partner.bonusPoints > 0){
+        if(!spendBonusPoints(&partner)){
+            fprintf(stderr, "Error spending bonus points.\n");
+            return 0;
+        }
+    }
+    if(!buildSpecial(&partner)){
+        fprintf(stderr, "Error building special attacks.\n");
+        return 0;
+    }
     assignAbilities(&partner);
     assignGear(&partner);
     assignSkills(&partner);
@@ -83,40 +96,7 @@ int main(){
     return 0;
 }
 
-void determinePoints(digimon * partner){
-    switch (partner->stage)
-    {
-    case 1:
-        break;
-    case 2:
-        partner->attributePoints = 4;
-        break;
-    case 3:
-        partner->attributePoints = 8;
-        partner->bonusPoints = 1;
-        partner->specialAttackPoints = 2;
-        break;
-    case 4:
-        partner->attributePoints = 12;
-        partner->bonusPoints = 2;
-        partner->specialAttackPoints = 4;
-        break;
-    case 5:
-        partner->attributePoints = 16;
-        partner->bonusPoints = 3;
-        partner->specialAttackPoints = 6;
-        break;
-    case 6:
-        partner->attributePoints = 20;
-        partner->bonusPoints = 5;
-        partner->specialAttackPoints = 8;
-        break;
-    default:
-        break;
-    }
-}
-
-void nameCharacter(digimon * partner){
+bool nameCharacter(digimon * partner){
     partner->name = (wagString) {0};
     printf("%s", "Input digimon name:\t");
     wagStringAllocation(&partner->name);
@@ -131,13 +111,13 @@ void nameCharacter(digimon * partner){
         }
         if (fgets(tempSentinel, NAME_SIZE, stdin) == NULL) {
             fprintf(stderr, "Error reading input on line %d.\n", __LINE__);
-            exit(EXIT_FAILURE);
+            return false;
         }
         if (strlen(tempSentinel) > 0){
             sentinel = (char) toupper((unsigned char)tempSentinel[0]);
         }
         else{
-            exit(EXIT_FAILURE);
+            return false;
         }
         if (strchr(tempSentinel, '\n') == NULL) {
             int c;
@@ -147,23 +127,26 @@ void nameCharacter(digimon * partner){
             printf("%s", "Input digimon name:\t");
             wagStringAllocation(&partner->name);
         }
+        else{
+            return true;
+        }
     } while(sentinel != 'Y');
 }
 
-void incrementAttributes(digimon * partner){
+bool incrementAttributes(digimon * partner){
     char attribute[TEMP_ARRAY_SIZE];
     while (partner->attributePoints > 0){
         printf("%s", "Increment attribute?  Heart, Brawn, Grace, Wits or Print:\t");
         if (fgets(attribute, TEMP_ARRAY_SIZE, stdin) == NULL) {
             fprintf(stderr, "Error reading input on line %d.\n", __LINE__);
-            exit(EXIT_FAILURE);
+            return false;
         }
         if(*attribute){
             attribute[0] = (char) toupper((unsigned char)attribute[0]);
         }
         else{
             fprintf(stderr, "Error reading input on line %d.\n", __LINE__);
-            exit(EXIT_FAILURE);
+            return false;
         }
         switch (attribute[0])
         {
@@ -206,21 +189,22 @@ void incrementAttributes(digimon * partner){
             break;
         }
     }
+    return true;
 }
 
-void spendBonusPoints(digimon * partner){
+bool spendBonusPoints(digimon * partner){
     char buffer[TEMP_ARRAY_SIZE];
     while (partner->bonusPoints > 0){
         printf("%s", "Spend bonus points: Special, Ability, Skill or Gear?\t");
         if (fgets(buffer, TEMP_ARRAY_SIZE, stdin) == NULL) {
             fprintf(stderr, "Error reading input on line %d.\n", __LINE__);
-            exit(EXIT_FAILURE);
+            return false;
         }
         while(strlen(buffer) < 2){
             printf("%s", "Invalid input.  Please input Special, Ability, Skill or Gear:\t");
             if (fgets(buffer, TEMP_ARRAY_SIZE, stdin) == NULL) {
                 fprintf(stderr, "Error reading input on line %d.\n", __LINE__);
-                exit(EXIT_FAILURE);
+                return false;
             }
         }
         if (*buffer){
@@ -228,7 +212,7 @@ void spendBonusPoints(digimon * partner){
             buffer[1] = (char) toupper((unsigned char)buffer[1]);
         }
         else{
-            exit(EXIT_FAILURE);
+            return false;
         }
         switch (buffer[0])
         {
@@ -257,7 +241,7 @@ void spendBonusPoints(digimon * partner){
     if(partner->numAbilities > 0){
         partner->abilities = (ability *) calloc(partner->numAbilities, sizeof(ability));
         if(!partner->abilities){
-            exit(1);
+            return false;
         }
     }
     else {
@@ -266,7 +250,7 @@ void spendBonusPoints(digimon * partner){
     if(partner->numGear > 0){
         partner->dgmnGear = (gear *) calloc(partner->numGear, sizeof(gear));
         if(!partner->dgmnGear){
-            exit(1);
+            return false;
         }
     }
     else {
@@ -275,19 +259,20 @@ void spendBonusPoints(digimon * partner){
     if(partner->numSkills > 0){
         partner->skills = (skill *) calloc(partner->numSkills, sizeof(skill));
         if(!partner->skills){
-            exit(1);
+            return false;
         }
     }
     else {
         partner->skills = NULL;
     }
+    return true;
 }
 
-void buildSpecial(digimon * partner){
+bool buildSpecial(digimon * partner){
     if(partner->numSpecialAttacks > 0){
         partner->specialAttacks = (specialAttack *) calloc(partner->numSpecialAttacks, sizeof(specialAttack));
         if(!partner->specialAttacks){
-            exit(1);
+            return false;
         }
     }
     else {
@@ -309,14 +294,14 @@ void buildSpecial(digimon * partner){
             printf("%s", "Augment Accuracy or Power?\t");
             if (fgets(attackStat, TEMP_ARRAY_SIZE, stdin) == NULL) {
                 fprintf(stderr, "Error reading input on line %d.\n", __LINE__);
-                exit(EXIT_FAILURE);
+                return false;
             }
             if (*attackStat){
                 attackStat[0] = (char) toupper((unsigned char)attackStat[0]);
             }
             else{
                 fprintf(stderr, "Error reading attackStat[0] on line %d.\n", __LINE__);
-                exit(EXIT_FAILURE);
+                return false;
             }
             switch (attackStat[0])
             {
@@ -340,6 +325,7 @@ void buildSpecial(digimon * partner){
             }
         }
     }
+    return true;
 }
 
 void assignAbilities(digimon * partner){

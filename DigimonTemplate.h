@@ -55,11 +55,11 @@ typedef struct digimon{
     skill * skills;
 } digimon;
 
-void nameCharacter(digimon * partner);
+bool nameCharacter(digimon * partner);
 void determinePoints(digimon * partner);
-void incrementAttributes(digimon * partner);
-void spendBonusPoints(digimon * partner);
-void buildSpecial(digimon * partner);
+bool incrementAttributes(digimon * partner);
+bool spendBonusPoints(digimon * partner);
+bool buildSpecial(digimon * partner);
 void assignAbilities(digimon * partner);
 void assignGear(digimon * partner);
 void assignSkills(digimon * partner);
