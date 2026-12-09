@@ -1,4 +1,4 @@
-#include "DigimonTemplate.h"
+#include "digimonTemplate.h"
 
 bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int size){
     switch (type)
@@ -77,4 +77,13 @@ void wagStringAllocation(wagString * string){
         return;
     }
     string->text = temp;
+}
+
+bool fileExists(const char *filename) {
+    FILE *f = fopen(filename, "r");
+    if (f) {
+        fclose(f);
+        return true;
+    }
+    return false;
 }

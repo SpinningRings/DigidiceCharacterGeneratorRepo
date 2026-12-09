@@ -1,4 +1,4 @@
-#include "DigimonTemplate.h"
+#include "digimonTemplate.h"
 
 void determinePoints(digimon * partner){
     switch (partner->stage)
