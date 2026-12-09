@@ -93,21 +93,3 @@ int main(){
     freeDigimon(&partner);
     return 0;
 }
-
-void nameFile(char * fileName, wagString * name){
-    memset(fileName, 0, FILE_NAME_SIZE);
-    size_t j = 0;
-    if (name->text != NULL) {
-        size_t nameLength = strlen(name->text);
-        for (size_t i = 0; i < nameLength && j < (FILE_NAME_SIZE - 5); i++) {
-            if (isalnum((unsigned char)name->text[i])) {
-                fileName[j++] = name->text[i];
-            }
-        }
-    }
-    fileName[j] = '\0';
-    if(j == 0){
-        strcpy(fileName, defaultName);
-    }
-    strncat(fileName, ".txt", FILE_NAME_SIZE - strlen(fileName) - 1);
-}

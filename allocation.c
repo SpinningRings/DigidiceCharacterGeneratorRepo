@@ -1,4 +1,6 @@
 #include "digimonTemplate.h"
+#include <stdlib.h>
+#include <string.h>
 
 bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int size){
     switch (type)
@@ -10,7 +12,9 @@ bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int 
                 return false;
             }
         }
-        partner->abilities = NULL;
+        else{
+            partner->abilities = NULL;
+        }
         break;
     case GEAR:
         if(partner->numGear > 0){
@@ -18,6 +22,9 @@ bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int 
             if(!partner->gear){
                 return false;
             }
+        }
+        else{
+            partner->gear = NULL;
         }
         break;
     case SKILL:
@@ -27,7 +34,9 @@ bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int 
                 return false;
             }
         }
-        partner->skills = NULL;
+        else{
+            partner->skills = NULL;
+        }
         break;
     case SPECIAL:
         if(partner->numSpecialAttacks > 0){
@@ -36,7 +45,9 @@ bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int 
                 return false;
             }
         }
-        partner->specialAttacks = NULL;
+        else{
+            partner->specialAttacks = NULL;
+        }
         break;
     default:
         return false;

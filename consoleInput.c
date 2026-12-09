@@ -1,4 +1,5 @@
 #include "digimonTemplate.h"
+#include <ctype.h>
 
 bool nameCharacter(digimon * partner){
     partner->name = (wagString) {0};
