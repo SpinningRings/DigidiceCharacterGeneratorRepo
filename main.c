@@ -1,31 +1,10 @@
 //Digidice digimon maker
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <ctype.h>
-#include <stdbool.h>
 #include "DigimonTemplate.H"
 #include "GameRules.c"
+#include "allocation.c"
 /*#include "cJSON/cJSON.h" //included for later implementation of JSON output
 #include "cJSON/cJSON.c"*/
-
-#define NAME_SIZE 2000
-#define TEMP_ARRAY_SIZE 2000
-#define FILE_NAME_SIZE (NAME_SIZE + 50)
-#define WAG_STRING_INIT_SIZE 16
-#define MAX_DIE_TYPE 12
-#define MIN_SPECIAL_DIE_TYPE 4
-#define MIN_ATTRIBUTE 2
-#define AUGMENT_POINTS 2
-#define STAT_AVG_DIVISOR 2
-
-enum{
-    HEART, BRAWN, WITS, GRACE
-};
-
-char defaultName[] = "unnamed"; 
-
 
 int main(){
 
@@ -60,19 +39,19 @@ int main(){
             return 0;
         }
     }
-    if(!allocateDigimonMemory(&partner, 0, sizeof(abilityOrGear))){
+    if(!allocateDigimonMemory(&partner, ABILITY, sizeof(abilityOrGear))){
         fprintf(stderr, "Error allocating abilities.\n");
         return 0;
     }
-    if(!allocateDigimonMemory(&partner, 1, sizeof(abilityOrGear))){
+    if(!allocateDigimonMemory(&partner, GEAR, sizeof(abilityOrGear))){
         fprintf(stderr, "Error allocating gear.\n");
         return 0;
     }
-    if(!allocateDigimonMemory(&partner, 2, sizeof(skill))){
+    if(!allocateDigimonMemory(&partner, SKILL, sizeof(skill))){
         fprintf(stderr, "Error allocating skills.\n");
         return 0;
     }
-    if(!allocateDigimonMemory(&partner, 3, sizeof(specialAttack))){
+    if(!allocateDigimonMemory(&partner, SPECIAL, sizeof(specialAttack))){
         fprintf(stderr, "Error allocating special attacks.\n");
         return 0;
     }
@@ -306,50 +285,6 @@ bool buildSpecial(digimon * partner){
     return true;
 }
 
-bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int size){
-    switch (type)
-    {
-    case 0:
-        if(partner->numAbilities > 0){
-            partner->abilities = calloc(partner->numAbilities, size);
-            if(!partner->abilities){
-                return false;
-            }
-        }
-        partner->abilities = NULL;
-        break;
-    case 1:
-        if(partner->numGear > 0){
-            partner->gear = calloc(partner->numGear, size);
-            if(!partner->gear){
-                return false;
-            }
-        }
-        break;
-    case 2:
-        if(partner->numSkills > 0){
-            partner->skills = calloc(partner->numSkills, size);
-            if(!partner->skills){
-                return false;
-            }
-        }
-        partner->skills = NULL;
-        break;
-    case 3:
-        if(partner->numSpecialAttacks > 0){
-            partner->specialAttacks = (specialAttack *) calloc(partner->numSpecialAttacks, sizeof(specialAttack));
-            if(!partner->specialAttacks){
-                return false;
-            }
-        }
-        partner->specialAttacks = NULL;
-        break;
-    default:
-        return false;
-    }
-    return true;
-}
-
 void assignAbilities(digimon * partner){
     for (unsigned short i = 0; i < partner->numAbilities; i++){
         printf("Name ability #%hu:\t", i + 1);
@@ -426,41 +361,6 @@ void printCharacterSheet(FILE * fPtr, digimon * partner){
             fprintf(fPtr, "%s:\t%hu\n", skillName, partner->skills[i].bonus);
         }
     }
-}
-
-void wagStringAllocation(wagString * string){
-    if (string->text){
-        freeWagString(string);
-    }
-    string->allocated = WAG_STRING_INIT_SIZE;
-    string->currentLength = 0;
-    string->text = (char *) calloc(string->allocated, sizeof(char));
-    if (!string->text){
-        fprintf(stderr, "Not enough memory for dynamic string allocation.");
-        return;
-    }
-    int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF){
-        size_t oldCapacity = string->allocated;
-        if (string->currentLength + 1 >= string->allocated){
-            string->allocated *= 2;
-            char * temp = realloc(string->text, string->allocated);
-            if (!temp){
-                fprintf(stderr, "Not enough memory for dynamic string allocation.");
-                return;
-            }
-            memset(temp + oldCapacity, 0, string->allocated - oldCapacity);
-            string->text = temp;
-        }
-        string->text[string->currentLength++] = (char) ch;
-    }
-    string->text[string->currentLength] = '\0';
-    char * temp = realloc(string->text, string->currentLength + 1);
-    if (!temp){
-        fprintf(stderr, "Not enough memory for dynamic string allocation.");
-        return;
-    }
-    string->text = temp;
 }
 
 void freeDigimon(digimon * partner){

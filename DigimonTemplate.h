@@ -1,6 +1,29 @@
 #ifndef DigimonTemplate_H
 #define DigimonTemplate_H
 
+#include <stdio.h>
+#include <stdbool.h>
+
+#define NAME_SIZE 2000
+#define TEMP_ARRAY_SIZE 2000
+#define FILE_NAME_SIZE (NAME_SIZE + 50)
+#define WAG_STRING_INIT_SIZE 16
+#define MAX_DIE_TYPE 12
+#define MIN_SPECIAL_DIE_TYPE 4
+#define MIN_ATTRIBUTE 2
+#define AUGMENT_POINTS 2
+#define STAT_AVG_DIVISOR 2
+
+enum{
+    HEART, BRAWN, WITS, GRACE
+};
+
+enum{
+    ABILITY, SKILL, GEAR, SPECIAL
+};
+
+char defaultName[] = "unnamed"; 
+
 typedef struct wagString{
     char * text;
     size_t currentLength;
