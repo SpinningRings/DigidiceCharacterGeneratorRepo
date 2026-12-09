@@ -23,15 +23,10 @@ typedef struct specialAttack{
     unsigned short powerBonus;
 } specialAttack;
 
-typedef struct ability{
+typedef struct abilityOrGear{
     wagString name;
     wagString description;
-} ability;
-
-typedef struct gear{
-    wagString name;
-    wagString description;
-} gear;
+} abilityOrGear;
 
 typedef struct skill{
     wagString name;
@@ -50,8 +45,8 @@ typedef struct digimon{
     wagString name;
     attributes dgmnAttributes;
     specialAttack * specialAttacks;
-    ability * abilities;
-    gear * dgmnGear;
+    abilityOrGear * abilities;
+    abilityOrGear * gear;
     skill * skills;
 } digimon;
 
@@ -59,6 +54,7 @@ bool nameCharacter(digimon * partner);
 void determinePoints(digimon * partner);
 bool incrementAttributes(digimon * partner);
 bool spendBonusPoints(digimon * partner);
+bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int size);
 bool buildSpecial(digimon * partner);
 void assignAbilities(digimon * partner);
 void assignGear(digimon * partner);
