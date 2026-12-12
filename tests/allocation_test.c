@@ -78,3 +78,20 @@
         fclose(input);
         printf("%s", "wagStringAllocation_Test passed successfully.\n");
     }
+
+    void fileExists_Test(){
+        const char *path = "notARealFileOhMyGodCanYouImagine.tmp";//Forgive the levity, but for obvious reason it is important that this file not actually exist on the user's device.
+        //Not that the user is likely to be saving critical files to the folder containing these tests, but I digress.
+        FILE *tempFile = fopen(path, "w");
+        assert(tempFile != NULL);
+        fclose(tempFile);
+
+        bool found = fileExists(path);
+        int removed = remove(path);
+
+        assert(removed == 0);
+        assert(found);
+        assert(!fileExists(path));
+
+        printf("%s", "fileExists_Test passed successfully.\n");
+    }

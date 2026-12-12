@@ -10,5 +10,6 @@ int main(){
         freeDigimon(&mon[stage]);
     }
     wagStringAllocation_Test();
+    fileExists_Test();
     return 0;
 }
