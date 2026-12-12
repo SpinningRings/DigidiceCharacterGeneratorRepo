@@ -48,3 +48,25 @@
         printf("%s", "allocateDigimonMemory_Test passed successfully.\n");
     }
 
+    void wagStringAllocation_Test(){
+        wagString emptyTestString = {0}; //feed printf "\nHello\n" when running test
+        wagString nonEmptyTestString = {0};
+        wagStringAllocation(&emptyTestString);
+        assert(emptyTestString.text != NULL);
+        assert(emptyTestString.currentLength == 0);
+        assert(emptyTestString.allocated > 0);
+        freeWagString(&emptyTestString);
+        assert(emptyTestString.text == NULL);
+        assert(emptyTestString.currentLength == 0);
+        assert(emptyTestString.allocated == 0);
+        wagStringAllocation(&nonEmptyTestString);
+        assert(nonEmptyTestString.text != NULL);
+        assert(nonEmptyTestString.currentLength == 5);
+        assert(nonEmptyTestString.allocated > 0);
+        assert(strcmp(nonEmptyTestString.text, "Hello") == 0);
+        freeWagString(&nonEmptyTestString);
+        assert(nonEmptyTestString.text == NULL);
+        assert(nonEmptyTestString.currentLength == 0);
+        assert(nonEmptyTestString.allocated == 0);
+        printf("%s", "wagStringAllocation_Test passed successfully.\n");
+    }

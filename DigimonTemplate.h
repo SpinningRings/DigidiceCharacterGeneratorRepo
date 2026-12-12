@@ -83,7 +83,7 @@ void assignAbilities(digimon * partner);
 void assignGear(digimon * partner);
 void assignSkills(digimon * partner);
 void wagStringAllocation(wagString * string);
-void printCharacterSheet(FILE * fPtr, digimon * partner);
+void printCharacterSheet(FILE * fPtr, const digimon * partner);
 void freeDigimon(digimon * partner);
 void freeWagString(wagString * string);
 void nameFile(char * fileName, wagString * name);

@@ -9,5 +9,6 @@ int main(){
     for (int stage = 0; stage < 5; stage++) {
         freeDigimon(&mon[stage]);
     }
+    wagStringAllocation_Test();
     return 0;
 }
