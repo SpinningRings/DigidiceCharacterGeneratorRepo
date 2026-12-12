@@ -1,6 +1,6 @@
 #include "digimonTemplate.h"
 
-void printCharacterSheet(FILE * fPtr, digimon * partner){
+void printCharacterSheet(FILE * fPtr, const digimon * partner){
 
     unsigned short evasion = (unsigned short) (((partner->dgmnAttributes.die_type[WITS] + partner->dgmnAttributes.die_type[GRACE]) / STAT_AVG_DIVISOR ) + partner->dgmnAttributes.bonus[WITS] + partner->dgmnAttributes.bonus[GRACE]);
     unsigned short toughness = (unsigned short) (((partner->dgmnAttributes.die_type[BRAWN] + partner->dgmnAttributes.die_type[HEART]) / STAT_AVG_DIVISOR ) + partner->dgmnAttributes.bonus[BRAWN] + partner->dgmnAttributes.bonus[HEART]);

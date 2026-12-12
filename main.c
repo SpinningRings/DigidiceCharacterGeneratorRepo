@@ -1,7 +1,7 @@
 //Digidice digimon maker
 
 #include "digimonTemplate.H"
-#include "GameRules.c"
+#include "gameRules.c"
 #include "allocation.c"
 #include "consoleInput.c"
 #include "releaseResources.c"
