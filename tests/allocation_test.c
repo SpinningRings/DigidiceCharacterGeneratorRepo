@@ -49,9 +49,16 @@
     }
 
     void wagStringAllocation_Test(){
-        wagString emptyTestString = {0}; //feed printf "\nHello\n" when running test
+
+        FILE *input = tmpfile();
+        assert(input != NULL);
+        fputs("\nHello\n", input);
+        rewind(input);
+
+        wagString emptyTestString = {0};
         wagString nonEmptyTestString = {0};
-        wagStringAllocation(&emptyTestString);
+
+        wagStringAllocationFrom(input, &emptyTestString);
         assert(emptyTestString.text != NULL);
         assert(emptyTestString.currentLength == 0);
         assert(emptyTestString.allocated > 0);
@@ -59,7 +66,7 @@
         assert(emptyTestString.text == NULL);
         assert(emptyTestString.currentLength == 0);
         assert(emptyTestString.allocated == 0);
-        wagStringAllocation(&nonEmptyTestString);
+        wagStringAllocationFrom(input, &nonEmptyTestString);
         assert(nonEmptyTestString.text != NULL);
         assert(nonEmptyTestString.currentLength == 5);
         assert(nonEmptyTestString.allocated > 0);
@@ -68,5 +75,6 @@
         assert(nonEmptyTestString.text == NULL);
         assert(nonEmptyTestString.currentLength == 0);
         assert(nonEmptyTestString.allocated == 0);
+        fclose(input);
         printf("%s", "wagStringAllocation_Test passed successfully.\n");
     }

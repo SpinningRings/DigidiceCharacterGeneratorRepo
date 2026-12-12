@@ -55,8 +55,8 @@ bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int 
     return true;
 }
 
-void wagStringAllocation(wagString * string){
-    if (string->text){
+void wagStringAllocationFrom(FILE *input, wagString *string) {
+        if (string->text){
         freeWagString(string);
     }
     string->allocated = WAG_STRING_INIT_SIZE;
@@ -67,7 +67,7 @@ void wagStringAllocation(wagString * string){
         return;
     }
     int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF){
+    while ((ch = fgetc(input)) != '\n' && ch != EOF){
         size_t oldCapacity = string->allocated;
         if (string->currentLength + 1 >= string->allocated){
             string->allocated *= 2;
@@ -88,6 +88,10 @@ void wagStringAllocation(wagString * string){
         return;
     }
     string->text = temp;
+}
+
+void wagStringAllocation(wagString * string){
+    wagStringAllocationFrom(stdin, string);
 }
 
 bool fileExists(const char *filename) {

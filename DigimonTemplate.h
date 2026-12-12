@@ -82,6 +82,7 @@ bool buildSpecial(digimon * partner);
 void assignAbilities(digimon * partner);
 void assignGear(digimon * partner);
 void assignSkills(digimon * partner);
+void wagStringAllocationFrom(FILE *input, wagString *string);
 void wagStringAllocation(wagString * string);
 void printCharacterSheet(FILE * fPtr, const digimon * partner);
 void freeDigimon(digimon * partner);
