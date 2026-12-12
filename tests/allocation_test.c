@@ -1,7 +1,4 @@
-#include "../digimonTemplate.h"
-#include "../allocation.c"
-#include <stdio.h>
-#include <assert.h>
+#include "test_header.h"
 
     digimon mon[5];
 
@@ -50,6 +47,4 @@
             }
         printf("%s", "allocateDigimonMemory_Test passed successfully.\n");
     }
-
-
 
