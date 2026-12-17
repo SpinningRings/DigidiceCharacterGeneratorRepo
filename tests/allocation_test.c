@@ -34,6 +34,7 @@
         assert(mon[stage].gear == NULL);
         assert(mon[stage].skills == NULL);
         assert(mon[stage].specialAttacks == NULL);
+        freeDigimon(&mon[stage]);
 
             for(stage = 1; stage < 5; stage++){
                 assert(allocateDigimonMemory(&mon[stage], ABILITY, sizeof(abilityOrGear)));
@@ -44,6 +45,7 @@
                 assert(mon[stage].gear != NULL);
                 assert(mon[stage].skills != NULL);
                 assert(mon[stage].specialAttacks != NULL);
+                freeDigimon(&mon[stage]);
             }
         printf("%s", "allocateDigimonMemory_Test passed successfully.\n");
     }

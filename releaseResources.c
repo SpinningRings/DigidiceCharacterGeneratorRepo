@@ -1,6 +1,10 @@
 #include "digimonTemplate.h"
 
 void freeDigimon(digimon * partner){
+    if(!partner){
+        fprintf(stderr, "Null digimon pointer handed to 'freeDigimon'.\n");
+        return;
+    }
     freeWagString(&partner->name);
     if(partner->specialAttacks){
         for (unsigned short i = 0; i < partner->numSpecialAttacks; i++){
@@ -38,6 +42,11 @@ void freeDigimon(digimon * partner){
 }
 
 void freeWagString(wagString * string){
+    if (!string){
+        fprintf(stderr, "Null wagString pointer handed to 'freeWagString'.\n");
+        return;
+    }
+
     if (string->text){
         free(string->text);
         string->text = NULL;

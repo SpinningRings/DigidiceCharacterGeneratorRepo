@@ -2,4 +2,4 @@ Character sheet generator for Digidice by Claire Mulkerin (https://clairemulkeri
 
 Before that, the functions will be decoupled and separated into multiple files to enable unit testing.
 
-Other future functionality: make a new directory, if that dirrectory does not exist in the folder containing the executable, to store character sheets in order to preven overwriting critical .txt files.
+Other future functionality: make a new directory, if that drrectory does not exist in the folder containing the executable, to store character sheets in order to prevent overwriting critical .txt files.

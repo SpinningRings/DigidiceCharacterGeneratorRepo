@@ -22,7 +22,7 @@ enum{
     ABILITY, SKILL, GEAR, SPECIAL
 };
 
-char defaultName[] = "unnamed"; 
+const char defaultName[] = "unnamed"; 
 
 typedef struct wagString{
     char * text;
@@ -77,7 +77,7 @@ bool nameCharacter(digimon * partner);
 void determinePoints(digimon * partner);
 bool incrementAttributes(digimon * partner);
 bool spendBonusPoints(digimon * partner);
-bool allocateDigimonMemory(digimon * partner, unsigned short type, unsigned int size);
+bool allocateDigimonMemory(digimon * partner, unsigned short type, size_t size);
 bool buildSpecial(digimon * partner);
 void assignAbilities(digimon * partner);
 void assignGear(digimon * partner);
